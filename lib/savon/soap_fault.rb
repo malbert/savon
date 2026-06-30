@@ -1,12 +1,13 @@
 # frozen_string_literal: true
+
 module Savon
   class SOAPFault < Error
-
     def self.present?(http, xml = nil)
-      xml ||= http.body
-      fault_node  = xml.include?("Fault>")
-      soap1_fault = xml.include?("faultcode>") && xml.include?("faultstring>")
-      soap2_fault = xml.include?("Code>") && xml.include?("Reason>")
+      body = xml || http.body
+      body = body.scrub('') unless body.valid_encoding?
+      fault_node  = body.include?("Fault>")
+      soap1_fault = body.match(%r{faultcode/?>}) && body.match(%r{faultstring/?>})
+      soap2_fault = body.include?("Code>") && body.include?("Reason>")
 
       fault_node && (soap1_fault || soap2_fault)
     end
@@ -44,6 +45,5 @@ module Savon
         "(#{code}) #{text}"
       end
     end
-
   end
 end

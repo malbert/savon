@@ -1,16 +1,17 @@
 # frozen_string_literal: true
+
 require 'spec_helper'
 
-describe Savon::InvalidResponseError do
+RSpec.describe Savon::InvalidResponseError do
   let(:invalid_response_error) do
-    Savon::InvalidResponseError.new(http_response, xml)
+    described_class.new(http_response, xml)
   end
   let(:http_response) { new_response(code: 200, body: 'invalid xml body') }
   let(:xml)           { 'invalid xml body' }
   let(:error_message) { "Unable to parse response body:\n\"invalid xml body\"" }
 
   it 'inherits from Savon::Error' do
-    expect(Savon::InvalidResponseError.ancestors).to include(Savon::Error)
+    expect(described_class.ancestors).to include(Savon::Error)
   end
 
   describe '#http' do
@@ -25,7 +26,7 @@ describe Savon::InvalidResponseError do
     end
   end
 
-  %i(message to_s).each do |method|
+  %i[message to_s].each do |method|
     describe "##{method}" do
       it 'returns the specified error message' do
         expect(invalid_response_error.send(method)).to eq(error_message)
